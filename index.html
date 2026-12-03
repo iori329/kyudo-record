@@ -66,9 +66,29 @@ function renderRoster(){
 }
 function selectedRoster(){return [...document.querySelectorAll('.roster-select')].map(x=>x.value).filter(Boolean)}
 function renderIndividuals(){
- const names=mode==='立ごと'?selectedRoster():activeNames();
- if(!names.length){$('individuals').innerHTML='<div class="empty">先に部員を登録し、入力する部員を選択してください。</div>';return}
- $('individuals').innerHTML=names.map((n,i)=>personEditor(n,i)).join('');
+ if(mode==='立ごと'){
+  const names=selectedRoster();
+  if(!names.length){
+   $('individuals').innerHTML='<div class="empty">先に5人立のメンバーを選んでください。</div>';
+   return;
+  }
+  $('individuals').innerHTML=names.map((n,i)=>personEditor(n,i)).join('');
+  return;
+ }
+
+ const names=activeNames();
+ $('individuals').innerHTML=`
+  <div class="field">
+   <label for="practicePerson">記録する人を選択</label>
+   <select id="practicePerson">
+    <option value="">名前を選んでください</option>
+    ${names.map(n=>`<option value="${safe(n)}" ${practicePerson===n?'selected':''}>${safe(n)}</option>`).join('')}
+   </select>
+  </div>
+  ${practicePerson && names.includes(practicePerson)
+   ? personEditor(practicePerson,0)
+   : '<div class="empty">名前を選ぶと、その人の入力画面が表示されます。</div>'}
+ `;
 }
 function personEditor(name,index){
  const key='person_'+index;
@@ -105,7 +125,13 @@ function personState(card){
  const name=card.dataset.person,arrows=[...card.querySelectorAll('.arrow-btn')].map(b=>({hit:b.dataset.result==='hit',position:b.dataset.position?JSON.parse(b.dataset.position):null}));
  return {name,arrows,hits:arrows.filter(a=>a.hit).length};
 }
-$('individuals').addEventListener('click',async e=>{
+$('individuals').addEventListener('change',e=>{
+ if(e.target.id==='practicePerson'){
+  practicePerson=e.target.value;
+  renderIndividuals();
+ }
+});
+ $('individuals').addEventListener('click',async e=>{
  const card=e.target.closest('.person-card');if(!card)return;
  if(e.target.classList.contains('arrow-btn')){
   const b=e.target;card.querySelectorAll('.arrow-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');const hit=b.dataset.result!=='hit';b.dataset.result=hit?'hit':'miss';b.classList.toggle('hit',hit);b.classList.toggle('miss',!hit);b.textContent=`${Number(b.dataset.arrow)+1}射：${hit?'○':'×'}`;return;
