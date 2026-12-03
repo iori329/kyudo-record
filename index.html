@@ -54,7 +54,7 @@ button.danger{border:1px solid #e8c9c6;background:#fff7f6;color:var(--red);paddi
 <script>
 const firebaseConfig={apiKey:"AIzaSyDeGKNM5MMn64Mq8iavYDAQIuQFeeSdiVQ",authDomain:"kyuudo-1f8ac.firebaseapp.com",projectId:"kyuudo-1f8ac",storageBucket:"kyuudo-1f8ac.firebasestorage.app",messagingSenderId:"806544103634",appId:"1:806544103634:web:3d63f4b7fdda420077b50b"};
 const TEAM_LOGIN_EMAIL='kyudo-team@kyuudo-1f8ac.firebaseapp.com';
-let db=null,auth=null,firebaseApp=null,fs=null,signedInUser=null,records=[],members=[],mode='立ごと',statsMode='all',listenersStarted=false;
+let db=null,auth=null,firebaseApp=null,fs=null,signedInUser=null,records=[],members=[],mode='立ごと',statsMode='all',listenersStarted=false,practicePerson='';
 const $=id=>document.getElementById(id);
 const today=new Date();$('date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
