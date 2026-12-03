@@ -28,12 +28,15 @@ button.primary{width:100%;border:0;background:var(--green);color:white;border-ra
 <body>
 <header><div class="wrap"><div class="eyebrow">KYUDO TEAM RECORD</div><h1>弓道記録帳 🏹</h1><p>みんなの的中を、みんなで記録。</p></div></header>
 <main class="wrap">
-  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">ログイン待ち</span></div>
-  <div class="notice" id="setupNotice">学校のGoogleアカウントでログインすると、共有記録を利用できます。ログイン前は記録の閲覧・入力はできません。</div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">パスワード入力待ち</span></div>
+  <div class="notice" id="setupNotice">部で決めた共通パスワードを入力すると、共有記録を利用できます。パスワードは部員以外に教えないでください。</div>
   <section class="panel" id="loginPanel">
-    <h2>学校アカウントでログイン</h2>
-    <p class="note" id="authMessage">弓道記録を共有するには、許可された学校アカウントでログインしてください。</p>
-    <button class="primary" id="loginBtn" type="button">Googleでログイン</button>
+    <h2>共通パスワードでログイン</h2>
+    <p class="note" id="authMessage">部で決めたパスワードを入力してください。</p>
+    <form id="loginForm">
+      <div class="field"><label for="teamPassword">共通パスワード</label><input id="teamPassword" type="password" autocomplete="current-password" placeholder="パスワードを入力" required></div>
+      <button class="primary" id="loginBtn" type="submit">ログイン</button>
+    </form>
     <button id="logoutBtn" type="button" class="hidden" style="width:100%;margin-top:8px;border:1px solid #dce5dd;background:white;color:#183b32;border-radius:11px;padding:12px;font-weight:700">ログアウト</button>
   </section>
   <div id="appContent" class="hidden">
@@ -103,7 +106,9 @@ const firebaseConfig = {
   messagingSenderId: "806544103634",
   appId: "1:806544103634:web:3d63f4b7fdda420077b50b"
 };
-const SCHOOL_DOMAIN = 'st.shudo-h.ed.jp';
+// Firebase Authenticationで作成する共通アカウントのメールアドレス。
+ // パスワードそのものはHTMLに保存せず、Firebase側で照合します。
+const TEAM_LOGIN_EMAIL = 'kyudo-team@kyuudo-1f8ac.firebaseapp.com';
 let db = null, auth = null, firebaseApp = null, shared = false, signedInUser = null, records = [], mode = "立ごと", members = [];
 let firebaseModules = null, listenersStarted = false;
 const MEMBER_KEY = 'kyudoMembers';
@@ -133,7 +138,7 @@ function renderMembers(){
   if(members.includes(current))select.value=current;
 }
 $('addMemberBtn').addEventListener('click',async()=>{
-  if(!signedInUser || !shared){alert('先に学校アカウントでログインしてください');return;}
+  if(!signedInUser || !shared){alert('先に共通パスワードでログインしてください');return;}
   const name=prompt('登録する部員の名前を入力してください（20人程度）');
   if(name===null)return;
   const clean=name.trim();
@@ -151,9 +156,9 @@ function showAuthMessage(message){$('authMessage').textContent=message;}
 function setSignedInUI(user){
   signedInUser=user;
   $('appContent').classList.toggle('hidden',!user);
-  $('loginBtn').classList.toggle('hidden',!!user);
+  $('loginForm').classList.toggle('hidden',!!user);
   $('logoutBtn').classList.toggle('hidden',!user);
-  if(user){showAuthMessage('ログイン中：'+(user.email||'学校アカウント'));}
+  if(user){showAuthMessage('ログイン中。みんなの記録を利用できます。');}
 }
 function startFirestoreListeners(fs){
   if(listenersStarted)return;
@@ -178,36 +183,40 @@ async function initFirebase(){
     firebaseApp=appModule.initializeApp(firebaseConfig);
     window.firebaseApp=firebaseApp;
     auth=authModule.getAuth(firebaseApp);
-    const provider=new authModule.GoogleAuthProvider();
-    $('loginBtn').addEventListener('click',async()=>{
-      try{await authModule.signInWithRedirect(auth,provider);}
-      catch(e){console.error(e);showAuthMessage('ログインを開始できませんでした。学校のGoogleアカウントの利用制限を先生・学校管理者に確認してください。');}
+
+    $('loginForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      const password=$('teamPassword').value;
+      if(!password){showAuthMessage('パスワードを入力してください。');return;}
+      $('loginBtn').disabled=true;
+      $('loginBtn').textContent='確認中…';
+      try{
+        await authModule.signInWithEmailAndPassword(auth,TEAM_LOGIN_EMAIL,password);
+        $('teamPassword').value='';
+      }catch(e){
+        console.error(e);
+        showAuthMessage('ログインできませんでした。パスワードを確認してください。');
+      }finally{
+        $('loginBtn').disabled=false;
+        $('loginBtn').textContent='ログイン';
+      }
     });
     $('logoutBtn').addEventListener('click',async()=>{
-      try{await authModule.signOut(auth);}catch(e){console.error(e);}
+      try{await authModule.signOut(auth);}catch(e){console.error(e);showAuthMessage('ログアウトできませんでした。');}
     });
-    try{await authModule.getRedirectResult(auth);}catch(e){
-      console.error(e);
-      showAuthMessage('Googleログインに失敗しました。学校のアカウント制限やFirebaseのGoogleプロバイダ設定を確認してください。');
-    }
     authModule.onAuthStateChanged(auth,user=>{
       if(!user){setSignedInUI(null);setStatus(false);return;}
-      const email=(user.email||'').toLowerCase();
-      if(!user.emailVerified || !email.endsWith('@'+SCHOOL_DOMAIN)){
-        showAuthMessage('このアプリは @'+SCHOOL_DOMAIN+' の確認済みアカウントのみ利用できます。学校アカウントでログインしてください。');
-        authModule.signOut(auth);return;
-      }
       setSignedInUI(user);
       startFirestoreListeners(fs);
     });
   }catch(e){
     console.error(e);
-    showAuthMessage('Firebaseに接続できません。インターネット接続とFirebase設定を確認してください。');
+    showAuthMessage('Firebaseに接続できません。通信環境とFirebase設定を確認してください。');
     setStatus(false);
   }
 }
 $('saveBtn').addEventListener('click',async()=>{
-  if(!signedInUser || !shared){alert('先に学校アカウントでログインしてください');return;}
+  if(!signedInUser || !shared){alert('先に共通パスワードでログインしてください');return;}
   const member=$('member').value,hits=Number($('hits').value),arrows=Number($('arrows').value),stand=Number($('stand').value);
   if(!member){alert('先に部員名を登録して選択してください');$('member').focus();return;}
   if(!Number.isInteger(hits)||!Number.isInteger(arrows)||arrows<1||hits<0||hits>arrows){alert('的中数と本数を正しく入力してください');return;}
