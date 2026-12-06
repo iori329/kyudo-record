@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183b32">
+<title>弓道記録帳</title>
+<style>
+:root{--green:#183b32;--green2:#28594b;--paper:#f5f7f3;--ink:#17231e;--muted:#69766f;--line:#e1e8e2;--gold:#d6a84b;--red:#a33b35}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:linear-gradient(135deg,var(--green),#2c6652);color:white;padding:25px 18px 22px}.wrap{max-width:850px;margin:auto}header .eyebrow{font-size:11px;letter-spacing:.18em;opacity:.8}header h1{margin:5px 0 4px;font-size:27px}header p{margin:0;font-size:13px;opacity:.85}
+main{padding:18px 14px 42px}.status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0 2px 14px}.dot{width:8px;height:8px;border-radius:50%;background:#d6a84b}.dot.online{background:#3b9a68}
+.tabs{display:flex;gap:7px;margin-bottom:15px}.tab{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font-weight:700;color:var(--muted);cursor:pointer}.tab.active{background:var(--green);border-color:var(--green);color:white}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 4px 16px #163a2b0a}h2{font-size:17px;margin:0 0 14px}.subhead{font-size:14px;margin:18px 0 9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:700;color:#526158;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dce5dd;border-radius:10px;padding:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px #28594b16}
+.mode{display:flex;gap:8px;margin-bottom:14px}.mode button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700;color:var(--muted)}.mode button.selected{background:#eaf1ec;border-color:#8ba99a;color:var(--green)}
+button{cursor:pointer}button.primary{width:100%;border:0;background:var(--green);color:white;border-radius:11px;padding:14px;font-size:15px;font-weight:800}
+button.secondary,.toolbar button,.smallbtn{border:1px solid var(--line);background:white;padding:10px;border-radius:10px;font-weight:700;color:var(--green)}
+button.danger{border:1px solid #e8c9c6;background:#fff7f6;color:var(--red);padding:8px 10px;border-radius:9px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.stat{background:#edf2ed;border-radius:13px;padding:12px 10px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:21px;color:var(--green)}
+.record{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.record-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.record-name{font-weight:800}.record-date{font-size:11px;color:var(--muted)}.record-result{font-size:20px;font-weight:850;color:var(--green);white-space:nowrap}.record-meta{font-size:12px;color:var(--muted);margin-top:5px}.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#edf2ed;color:var(--green);font-size:11px;margin-right:5px}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}.toolbar{display:flex;gap:8px;margin-top:10px}.toolbar button{flex:1}
+.hidden{display:none!important}.note{font-size:11px;line-height:1.6;color:var(--muted);margin:10px 2px}.notice{background:#fff6e5;border:1px solid #f0dfb8;color:#72551d;border-radius:11px;padding:11px;font-size:12px;line-height:1.6;margin-bottom:14px}
+.roster{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.roster .field{margin:0}.person-card{border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:10px}.person-title{font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.arrow-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0}.arrow-btn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 3px;font-weight:700;font-size:12px}.arrow-btn.hit{background:#e5f2e9;border-color:#79a98a;color:#1e653b}.arrow-btn.miss{background:#f5eded;border-color:#d8aaa6;color:#923b35}.arrow-btn.none{background:#f4f5f3;border-color:#dce3dd;color:#68736c}.arrow-btn.selected{outline:3px solid #d6a84b;outline-offset:1px}
+.target-wrap{max-width:310px;margin:10px auto;text-align:center}.target{width:100%;touch-action:manipulation;display:block;background:#fff;border:1px solid var(--line);border-radius:12px}.target-help{font-size:11px;color:var(--muted)}
+.person-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.person-grid select{min-width:0}
+.reset-row{display:flex;gap:8px;margin-top:8px}.reset-row button{flex:1}
+.record-detail{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.record-detail summary{font-size:12px;color:var(--green);font-weight:700;cursor:pointer}
+.member-stat-button{width:100%;text-align:left;border:0;background:transparent;padding:0;color:inherit;font:inherit;cursor:pointer}.color-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #9aa39c;margin-right:6px;vertical-align:middle}.member-group{margin-top:14px}.member-group-title{font-size:14px;font-weight:800;margin:0 0 7px;padding:7px 9px;border-radius:9px;background:#f1f4f1}.member-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,135px) auto;gap:8px;align-items:center}.member-row select{padding:8px;font-size:12px}.member-row .record-name{min-width:0;overflow-wrap:anywhere}.member-add-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,135px) auto;gap:8px}@media(max-width:520px){.member-add-grid{grid-template-columns:1fr 1fr}.member-add-grid input{grid-column:1/-1}.member-row{grid-template-columns:minmax(0,1fr) minmax(95px,115px) auto}.member-row select{padding:7px 4px;font-size:11px}}.member-stat-button .record-name{color:var(--green);text-decoration:underline;text-underline-offset:3px}.location-panel{margin-top:14px;border:1px solid #cbd9ce;background:#f8fbf8;border-radius:14px;padding:14px}.location-panel h3{font-size:16px;margin:0 0 8px}.location-filter{display:grid;grid-template-columns:1fr 1fr;gap:9px}.location-summary{font-size:12px;color:var(--muted);margin:8px 0}.location-target{max-width:340px;margin:12px auto}.location-target svg{width:100%;display:block;border:1px solid var(--line);border-radius:12px;background:white}.location-close{margin-top:10px;width:100%}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.panel{padding:14px}.stats{gap:6px}.stat strong{font-size:18px}.roster{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">KYUDO TEAM RECORD</div><h1>弓道記録帳 🏹</h1><p>みんなの的中を、みんなで記録。</p></div></header>
+<main class="wrap">
+<div class="status"><span class="dot" id="statusDot"></span><span id="statusText">パスワード入力待ち</span></div>
+<div class="notice" id="setupNotice">共通パスワードでログインすると共有記録を利用できます。</div>
+<section class="panel" id="loginPanel"><h2>共通パスワードでログイン</h2><p class="note" id="authMessage">共通パスワードを入力してください。</p>
+<form id="loginForm"><div class="field"><label for="teamPassword">共通パスワード</label><input id="teamPassword" type="password" autocomplete="current-password" required></div><button class="primary" id="loginBtn">ログイン</button></form>
+<button id="logoutBtn" type="button" class="hidden secondary" style="width:100%;margin-top:8px">ログアウト</button></section>
+<div id="appContent" class="hidden">
+<div class="tabs"><button class="tab active" data-tab="input">記録を入力</button><button class="tab" data-tab="history">みんなの記録</button><button class="tab" data-tab="stats">成績</button><button class="tab" data-tab="members">部員管理</button></div>
+<section id="inputView">
+<div class="panel"><h2>記録の種類</h2><div class="mode"><button type="button" class="selected" data-mode="立ごと">立ごと</button><button type="button" data-mode="普段の練習">普段の練習</button></div>
+<div class="grid"><div class="field"><label for="date">日付</label><input id="date" type="date"></div><div class="field" id="standField"><label for="stand">何立目？</label><input id="stand" type="number" min="1" max="99" value="1"></div></div>
+<div id="rosterArea"><h2 class="subhead">5人立のメンバー</h2><div class="roster" id="roster"></div><p class="note">5人まで選べます。同じ人を重複して選ぶことはできません。普段の練習では立メンバー選択は不要です。</p></div>
+<div class="field"><label for="memo">共通メモ（任意）</label><textarea id="memo" rows="2" maxlength="120" placeholder="例：練習試合など"></textarea></div>
+<div id="individualArea"><h2 class="subhead">個人ごとの結果を入力</h2><div id="individuals" class="empty">部員を登録すると選択できます。</div></div>
+</div></section>
+<section id="historyView" class="hidden"><div class="panel"><h2>みんなの記録</h2><div class="grid"><div class="field"><label for="filterName">名前で絞り込み</label><input id="filterName" placeholder="全員"></div><div class="field"><label for="filterDate">日付で絞り込み</label><input id="filterDate" type="date"></div></div><div id="records"></div><div class="toolbar"><button id="exportBtn">CSVを書き出す</button><button id="refreshBtn">更新</button></div></div></section>
+<section id="statsView" class="hidden"><div class="panel"><h2>成績まとめ</h2><div class="mode"><button type="button" class="selected" data-stats-mode="all">全体</button><button type="button" data-stats-mode="立ごと">立ごと</button><button type="button" data-stats-mode="普段の練習">普段</button></div><div class="stats"><div class="stat"><small>記録数</small><strong id="totalRecords">0</strong></div><div class="stat"><small>合計的中</small><strong id="totalHits">0</strong></div><div class="stat"><small>全体的中率</small><strong id="rate">0%</strong></div></div><h2 class="subhead">部員別</h2><p class="note">名前をタップすると、その人の矢所を期間指定して1つの的に表示できます。</p><div id="memberStats"></div><section id="memberLocationPanel" class="location-panel hidden"><h3 id="locationMemberTitle">矢所の確認</h3><div class="location-filter"><div class="field"><label for="locationStart">開始日</label><input id="locationStart" type="date"></div><div class="field"><label for="locationEnd">終了日</label><input id="locationEnd" type="date"></div></div><button type="button" class="primary" id="showLocations">この期間の矢所を見る</button><div id="locationResult" aria-live="polite"></div><button type="button" class="secondary location-close" id="closeLocations">閉じる</button></section></div></section>
+<section id="membersView" class="hidden"><div class="panel"><h2>部員管理</h2><div class="field"><label for="newMember">部員名を追加</label><div class="member-add-grid"><input id="newMember" maxlength="24" placeholder="部員名"><select id="newMemberColor" aria-label="学年カラー"><option value="青色">青色</option><option value="緑色">緑色</option><option value="金茶色">金茶色</option><option value="白色">白色</option><option value="赤色">赤色</option><option value="黄色">黄色</option></select><button class="secondary" id="createMember">追加</button></div></div><h2 class="subhead">登録中の部員（学年カラー別）</h2><div id="activeMembers"></div><p class="note">削除しても、これまでに保存した記録は残ります。間違えて削除した場合は、もう一度追加できます。</p></div></section>
+</div></main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyDeGKNM5MMn64Mq8iavYDAQIuQFeeSdiVQ",authDomain:"kyuudo-1f8ac.firebaseapp.com",projectId:"kyuudo-1f8ac",storageBucket:"kyuudo-1f8ac.firebasestorage.app",messagingSenderId:"806544103634",appId:"1:806544103634:web:3d63f4b7fdda420077b50b"};
+const TEAM_LOGIN_EMAIL='kyudo-team@kyuudo-1f8ac.firebaseapp.com';
+let db=null,auth=null,firebaseApp=null,fs=null,signedInUser=null,records=[],members=[],mode='立ごと',statsMode='all',listenersStarted=false,practicePerson='';
+const $=id=>document.getElementById(id);
+const today=new Date();$('date').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function message(s){$('authMessage').textContent=s}
+function setStatus(on){$('statusDot').classList.toggle('online',on);$('statusText').textContent=on?'共有モード（リアルタイム同期）':'未接続';$('setupNotice').classList.toggle('hidden',on)}
+function activeNames(){return members.filter(m=>m.active!==false).map(m=>m.name).sort((a,b)=>a.localeCompare(b,'ja'))}
+function renderRoster(){
+ const names=activeNames();$('roster').innerHTML=Array.from({length:5},(_,i)=>`<div class="field"><label>${i+1}番</label><select class="roster-select" data-slot="${i}"><option value="">選択しない</option>${names.map(n=>`<option value="${safe(n)}">${safe(n)}</option>`).join('')}</select></div>`).join('');
+}
+function selectedRoster(){return [...document.querySelectorAll('.roster-select')].map(x=>x.value).filter(Boolean)}
+function renderIndividuals(){
+ if(mode==='立ごと'){
+  const names=selectedRoster();
+  if(!names.length){$('individuals').innerHTML='<div class="empty">先に5人立のメンバーを選んでください。</div>';return}
+  $('individuals').innerHTML=names.map((n,i)=>personEditor(n,i)).join('');
+  return;
+ }
+ const names=activeNames();
+ $('individuals').innerHTML=`
+  <div class="field"><label for="practicePerson">記録する人を選択</label>
+   <select id="practicePerson"><option value="">名前を選んでください</option>
+    ${names.map(n=>`<option value="${safe(n)}" ${practicePerson===n?'selected':''}>${safe(n)}</option>`).join('')}
+   </select>
+  </div>
+  ${practicePerson && names.includes(practicePerson)?personEditor(practicePerson,0):'<div class="empty">名前を選ぶと、その人の入力画面が表示されます。</div>'}`;
+}
+function personEditor(name,index){
+ return `<div class="person-card" data-person="${safe(name)}"><div class="person-title"><span>${safe(name)}</span><span class="record-meta">最大4射</span></div>
+ <div class="arrow-row">${[0,1,2,3].map(i=>`<button type="button" class="arrow-btn none" data-arrow="${i}" data-result="none">${i+1}射：未実施</button>`).join('')}</div>
+ <div class="target-wrap"><div class="target-help">○にした矢を選んでから、的の位置をタップ（任意）</div>
+ <svg class="target" viewBox="0 0 300 300" role="img" aria-label="的の図"><circle cx="150" cy="150" r="140" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="150" cy="150" r="112" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="150" cy="150" r="84" fill="#d9d9d9" stroke="#222" stroke-width="1.5"/><circle cx="150" cy="150" r="56" fill="#d65a4a" stroke="#222" stroke-width="1.5"/><circle cx="150" cy="150" r="28" fill="#fff" stroke="#222" stroke-width="1.5"/><g class="markers"></g><circle class="target-hitbox" cx="150" cy="150" r="140" fill="transparent" style="cursor:crosshair"/></svg></div>
+ <div class="reset-row"><button type="button" class="secondary reset-positions">位置だけリセット</button><button type="button" class="secondary reset-all">4射すべてリセット</button></div>
+ <button type="button" class="primary save-person" style="padding:11px;margin-top:9px">この人の記録を保存</button></div>`;
+}
+function resetPersonCard(card,positionsOnly=false){
+ if(!card)return;
+ if(!positionsOnly){
+  card.querySelectorAll('.arrow-btn').forEach(b=>{b.dataset.result='none';delete b.dataset.position;b.className='arrow-btn none';b.textContent=`${Number(b.dataset.arrow)+1}射：未実施`;});
+ }else{
+  card.querySelectorAll('.arrow-btn').forEach(b=>delete b.dataset.position);
+ }
+ card.querySelectorAll('.arrow-btn').forEach(b=>b.classList.remove('selected'));
+ const markers=card.querySelector('.markers');if(markers)markers.innerHTML='';
+}
+const MEMBER_COLORS=[
+ {name:'青色',hex:'#2878d0'},{name:'緑色',hex:'#32965a'},
+ {name:'金茶色',hex:'#b58a32'},{name:'白色',hex:'#ffffff'},
+ {name:'赤色',hex:'#d94343'},{name:'黄色',hex:'#f0cf35'}
+];
+function colorDot(color){
+ const c=MEMBER_COLORS.find(x=>x.name===color);
+ return c?`<span class="color-dot" style="background:${c.hex}"></span>`:'';
+}
+function renderMembers(){
+ const names=activeNames();renderRoster();
+ const active=members.filter(m=>m.active!==false).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+ const order=MEMBER_COLORS.map(c=>c.name).concat(['未設定']);
+ const groups=order.map(color=>{
+  const list=active.filter(m=>(m.color||'未設定')===color);
+  if(!list.length)return '';
+  return `<section class="member-group"><h3 class="member-group-title">${colorDot(color)}${color}（${list.length}人）</h3>${list.map(m=>`<div class="record member-row"><span class="record-name">${safe(m.name)}</span><select class="member-color" data-id="${safe(m.id)}" aria-label="${safe(m.name)}さんの学年カラー">${MEMBER_COLORS.map(c=>`<option value="${c.name}" ${m.color===c.name?'selected':''}>${c.name}</option>`).join('')}</select><button type="button" class="danger member-delete" data-name="${safe(m.name)}">削除</button></div>`).join('')}</section>`;
+ }).join('');
+ $('activeMembers').innerHTML=active.length?groups:'<div class="empty">登録中の部員はいません。</div>';
+ renderIndividuals();
+}
+function switchTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['input','history','stats','members'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==tab));render()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('selected',x===b));$('standField').classList.toggle('hidden',mode!=='立ごと');$('rosterArea').classList.toggle('hidden',mode!=='立ごと');renderIndividuals()}));
+document.querySelectorAll('[data-stats-mode]').forEach(b=>b.addEventListener('click',()=>{statsMode=b.dataset.statsMode;document.querySelectorAll('[data-stats-mode]').forEach(x=>x.classList.toggle('selected',x===b));renderStats()}));
+function startListeners(){
+ if(listenersStarted)return;listenersStarted=true;
+ fs.onSnapshot(fs.query(fs.collection(db,'kyudoRecords'),fs.orderBy('createdAt','desc')),snap=>{records=snap.docs.map(d=>({id:d.id,...d.data()}));render()},e=>{console.error(e);message('記録を読み込めません。Firestoreルールを確認してください。')});
+ fs.onSnapshot(fs.collection(db,'kyudoMembers'),snap=>{members=snap.docs.map(d=>({id:d.id,...d.data(),active:d.data().active!==false}));renderMembers();render()},e=>{console.error(e);message('部員名簿を読み込めません。Firestoreルールを確認してください。')});
+}
+async function initFirebase(){
+ try{
+  const appM=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authM=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  fs=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  firebaseApp=appM.initializeApp(firebaseConfig);auth=authM.getAuth(firebaseApp);db=fs.getFirestore(firebaseApp);
+  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const p=$('teamPassword').value;if(!p)return;$('loginBtn').disabled=true;$('loginBtn').textContent='確認中…';try{await authM.signInWithEmailAndPassword(auth,TEAM_LOGIN_EMAIL,p);$('teamPassword').value=''}catch(err){console.error(err);message('ログインできませんでした。パスワードを確認してください。')}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='ログイン'}});
+  $('logoutBtn').addEventListener('click',()=>authM.signOut(auth).catch(console.error));
+  authM.onAuthStateChanged(auth,user=>{signedInUser=user;$('appContent').classList.toggle('hidden',!user);$('loginForm').classList.toggle('hidden',!!user);$('logoutBtn').classList.toggle('hidden',!user);if(user){message('ログイン中。みんなの記録を利用できます。');startListeners();setStatus(true)}else setStatus(false)});
+ }catch(e){console.error(e);message('Firebaseに接続できません。通信環境と設定を確認してください。')}
+}
+function personState(card){
+ const name=card.dataset.person;
+ const arrows=[...card.querySelectorAll('.arrow-btn')].map(b=>({hit:b.dataset.result==='hit',result:b.dataset.result,position:b.dataset.position?JSON.parse(b.dataset.position):null}));
+ const entered=arrows.filter(a=>a.result!=='none');
+ return {name,arrows,hits:entered.filter(a=>a.hit).length,arrowCount:entered.length};
+}
+$('individuals').addEventListener('change',e=>{if(e.target.id==='practicePerson'){practicePerson=e.target.value;renderIndividuals()}});
+$('individuals').addEventListener('click',async e=>{
+ const card=e.target.closest('.person-card');if(!card)return;
+ if(e.target.classList.contains('reset-positions')){resetPersonCard(card,true);return}
+ if(e.target.classList.contains('reset-all')){if(confirm('この人の4射の結果と位置をすべてリセットしますか？'))resetPersonCard(card,false);return}
+ if(e.target.classList.contains('arrow-btn')){
+  const b=e.target,cycle={none:'hit',hit:'miss',miss:'none'},next=cycle[b.dataset.result||'none'];
+  card.querySelectorAll('.arrow-btn').forEach(x=>x.classList.remove('selected'));
+  b.dataset.result=next;b.className='arrow-btn '+next+(next==='hit'?' selected':'');
+  if(next!=='hit')delete b.dataset.position;
+  b.textContent=`${Number(b.dataset.arrow)+1}射：${next==='hit'?'○':next==='miss'?'×':'未実施'}`;
+  drawMarkers(card);return;
+ }
+ if(e.target.classList.contains('save-person')){
+  if(!signedInUser){alert('ログインしてください');return}
+  const state=personState(card),stand=Number($('stand').value);
+  if(!state.arrowCount){alert('少なくとも1本分の結果を入力してください');return}
+  if(mode==='立ごと'&&(!Number.isInteger(stand)||stand<1)){alert('立数を正しく入力してください');return}
+  const roster=mode==='立ごと'?selectedRoster():[];
+  const data={member:state.name,date:$('date').value,mode,stand:mode==='立ごと'?stand:null,hits:state.hits,arrows:state.arrowCount,memo:$('memo').value.trim(),arrowResults:state.arrows,roster,createdAt:Date.now()};
+  try{await fs.addDoc(fs.collection(db,'kyudoRecords'),data);alert(state.name+'さんの記録を保存しました。入力欄をリセットしました。');resetPersonCard(card,false)}catch(err){console.error(err);alert('保存できませんでした。Firestoreルールを確認してください。')}
+ }
+});
+function drawMarkers(card){
+ const g=card.querySelector('.markers');if(!g)return;g.innerHTML='';
+ [...card.querySelectorAll('.arrow-btn')].forEach(b=>{if(b.dataset.result==='hit'&&b.dataset.position){const p=JSON.parse(b.dataset.position),mark=document.createElementNS('http://www.w3.org/2000/svg','circle');mark.setAttribute('cx',p.x);mark.setAttribute('cy',p.y);mark.setAttribute('r','7');mark.setAttribute('fill','#183b32');mark.setAttribute('stroke','#fff');mark.setAttribute('stroke-width','2');g.appendChild(mark)}});
+}
+$('individuals').addEventListener('click',e=>{
+ const svg=e.target.closest('svg.target');if(!svg)return;
+ const card=svg.closest('.person-card'),selected=card.querySelector('.arrow-btn.selected[data-result="hit"]');
+ if(!selected){alert('先に○にした矢を選んでね');return}
+ const rect=svg.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*300,y=(e.clientY-rect.top)/rect.height*300;
+ selected.dataset.position=JSON.stringify({x:Math.round(x),y:Math.round(y)});drawMarkers(card);
+});
+$('createMember').addEventListener('click',async()=>{
+ const name=$('newMember').value.trim(),color=$('newMemberColor').value;
+ if(!name)return alert('部員名を入力してください');
+ if(name.length>24)return alert('24文字以内にしてください');
+ if(members.some(m=>m.name===name))return alert('同じ名前が登録されています');
+ try{await fs.addDoc(fs.collection(db,'kyudoMembers'),{name,color,active:true,createdAt:Date.now()});$('newMember').value=''}
+ catch(e){console.error(e);alert('追加できませんでした。Firestoreルールを確認してください')}
+});
+$('activeMembers').addEventListener('change',async e=>{
+ const select=e.target.closest('.member-color');if(!select)return;
+ try{await fs.updateDoc(fs.doc(db,'kyudoMembers',select.dataset.id),{color:select.value})}
+ catch(err){console.error(err);alert('カラーを変更できませんでした。通信状態とFirestoreルールを確認してください');renderMembers()}
+});
+$('membersView').addEventListener('click',async e=>{
+ const b=e.target.closest('.member-delete');if(!b)return;
+ const m=members.find(x=>x.name===b.dataset.name);if(!m)return;
+ if(!confirm(`「${m.name}」を部員一覧から削除しますか？\\n過去の記録は残ります。この操作は取り消せません。`))return;
+ try{await fs.deleteDoc(fs.doc(db,'kyudoMembers',m.id))}
+ catch(err){console.error(err);alert('削除できませんでした。Firestoreルールで部員の削除を許可する必要があります。')}
+});
+function locationView(r){
+ const points=(r.arrowResults||[]).filter(a=>a.hit&&a.position&&Number.isFinite(Number(a.position.x))&&Number.isFinite(Number(a.position.y)));
+ if(!points.length)return '';
+ const marks=points.map((a,i)=>`<circle cx="${Math.max(0,Math.min(300,Number(a.position.x)))}" cy="${Math.max(0,Math.min(300,Number(a.position.y)))}" r="7" fill="#183b32" stroke="white" stroke-width="2"><title>的中位置</title></circle>`).join('');
+ return `<details style="margin-top:8px"><summary style="font-size:12px;color:#28594b;cursor:pointer;font-weight:700">的中位置を見る</summary><div class="target-wrap"><svg class="target" viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="white" stroke="#222"/><circle cx="150" cy="150" r="112" fill="white" stroke="#222"/><circle cx="150" cy="150" r="84" fill="#d9d9d9" stroke="#222"/><circle cx="150" cy="150" r="56" fill="#d65a4a" stroke="#222"/><circle cx="150" cy="150" r="28" fill="white" stroke="#222"/>${marks}</svg></div></details>`;
+}
+function arrowSummary(r){
+ return (r.arrowResults||[]).map((a,i)=>a.result==='none'?'—':a.hit?'○':'×').join(' ');
+}
+function renderHistory(){
+ const name=$('filterName').value.trim().toLowerCase(),date=$('filterDate').value;
+ const filtered=records.filter(r=>(!name||String(r.member||'').toLowerCase().includes(name))&&(!date||r.date===date));
+ const groups=new Map();
+ filtered.forEach(r=>{const key=[r.date||'',r.member||'',r.mode||'記録'].join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+ const list=[...groups.values()].sort((a,b)=>Math.max(...b.map(x=>x.createdAt||0))-Math.max(...a.map(x=>x.createdAt||0)));
+ $('records').innerHTML=list.length?list.map(group=>{
+  const first=group[0],hits=group.reduce((s,r)=>s+Number(r.hits||0),0),arrows=group.reduce((s,r)=>s+Number(r.arrows??4),0);
+  const details=[...group].sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map((r,i)=>`<div class="record-detail"><div class="record-top"><div><strong>${r.mode==='立ごと'?`${safe(r.stand)}立目`:'練習記録'} ${i+1}</strong><div class="record-meta">${safe(r.date||'日付なし')} ・ ${r.arrows??4}本入力</div></div><strong>${Number(r.hits)||0}/${r.arrows??4}</strong></div><div class="record-meta">矢ごとの結果：${arrowSummary(r)} ${r.memo?'・ '+safe(r.memo):''}</div>${locationView(r)}<div class="toolbar"><button class="danger delete-record" data-id="${safe(r.id)}">この記録を削除</button></div></div>`).join('');
+  return `<div class="record"><div class="record-top"><div><div class="record-name">${safe(first.member)}</div><div class="record-date">${safe(first.date||'日付なし')}</div></div><div class="record-result">${hits}/${arrows}</div></div><div class="record-meta"><span class="pill">${safe(first.mode||'記録')}</span>${group.length}件の記録を合算 ・ 的中率 ${arrows?Math.round(hits/arrows*100):0}%</div><details class="record-detail"><summary>この日の内訳（${group.length}件）を見る</summary>${details}</details></div>`;
+ }).join(''):'<div class="empty">まだ記録がありません。</div>';
+}
+let selectedLocationMember='';
+function renderStats(){
+ const list=records.filter(r=>statsMode==='all'||r.mode===statsMode);
+ const hits=list.reduce((s,r)=>s+Number(r.hits||0),0),arrows=list.reduce((s,r)=>s+Number(r.arrows??4),0);
+ $('totalRecords').textContent=list.length;$('totalHits').textContent=hits;$('rate').textContent=(arrows?Math.round(hits/arrows*100):0)+'%';
+ const people={};list.forEach(r=>{const p=people[r.member]||(people[r.member]={hits:0,arrows:0,count:0});p.hits+=Number(r.hits||0);p.arrows+=Number(r.arrows??4);p.count++});
+ const sorted=Object.entries(people).sort((a,b)=>b[1].hits/Math.max(1,b[1].arrows)-a[1].hits/Math.max(1,a[1].arrows));
+ $('memberStats').innerHTML=sorted.length?sorted.map(([n,p])=>`<div class="record"><div class="record-top"><button type="button" class="member-stat-button" data-location-member="${safe(n)}"><span class="record-name">${safe(n)}</span></button><strong>${Math.round(p.hits/Math.max(1,p.arrows)*100)}%</strong></div><div class="record-meta">${p.count}件の記録 ・ ${p.hits}/${p.arrows}中</div></div>`).join(''):'<div class="empty">記録がありません。</div>';
+}
+function showMemberLocations(){
+ const start=$('locationStart').value,end=$('locationEnd').value;
+ if(start&&end&&start>end){alert('開始日は終了日より前の日付にしてください');return}
+ const selected=records.filter(r=>r.member===selectedLocationMember&&(!start||String(r.date||'')>=start)&&(!end||String(r.date||'')<=end));
+ const points=[];
+ selected.forEach(r=>(r.arrowResults||[]).forEach((a,i)=>{if(a.hit&&a.position&&Number.isFinite(Number(a.position.x))&&Number.isFinite(Number(a.position.y)))points.push({x:Math.max(0,Math.min(300,Number(a.position.x))),y:Math.max(0,Math.min(300,Number(a.position.y))),date:r.date||'日付なし',stand:r.stand,mode:r.mode,arrow:i+1})}));
+ const grouped=new Map();points.forEach(pt=>{const key=`${pt.x.toFixed(0)},${pt.y.toFixed(0)}`;if(!grouped.has(key))grouped.set(key,{x:pt.x,y:pt.y,items:[]});grouped.get(key).items.push(pt)});
+ const marks=[...grouped.values()].map(g=>{const count=g.items.length;const title=g.items.map(p=>`${p.date} ${p.mode==='立ごと'?p.stand+'立目':'普段'} ${p.arrow}射目`).join(' / ');return `<circle cx="${g.x}" cy="${g.y}" r="${Math.min(15,7+count)}" fill="#183b32" fill-opacity=".82" stroke="white" stroke-width="2"><title>${safe(title)}</title></circle>${count>1?`<text x="${g.x}" y="${g.y+4}" text-anchor="middle" font-size="11" font-weight="bold" fill="white">${count}</text>`:''}`}).join('');
+ const period=start||end?`${start||'最初'} ～ ${end||'最新'}`:'全期間';
+ $('locationResult').innerHTML=`<p class="location-summary">${safe(selectedLocationMember)} ・ ${safe(period)}<br>矢所を記録した矢：${points.length}本（${selected.length}件の記録）</p>${points.length?`<div class="location-target"><svg viewBox="0 0 300 300" role="img" aria-label="${safe(selectedLocationMember)}さんの矢所を重ねた的"><circle cx="150" cy="150" r="140" fill="white" stroke="#222"/><circle cx="150" cy="150" r="112" fill="white" stroke="#222"/><circle cx="150" cy="150" r="84" fill="#d9d9d9" stroke="#222"/><circle cx="150" cy="150" r="56" fill="#d65a4a" stroke="#222"/><circle cx="150" cy="150" r="28" fill="white" stroke="#222"/>${marks}</svg></div><p class="note">同じ場所に重なった矢は、丸の中の数字で本数を表示しています。丸にカーソルを合わせると記録日などを確認できます。</p>`:'<div class="empty">この期間に、的中位置が記録された矢はありません。</div>'}`;
+}
+$('memberStats').addEventListener('click',e=>{
+ const b=e.target.closest('[data-location-member]');if(!b)return;
+ selectedLocationMember=b.dataset.locationMember;
+ $('locationMemberTitle').textContent=selectedLocationMember+' さんの矢所';
+ $('locationResult').innerHTML='<p class="location-summary">期間を選んで「この期間の矢所を見る」を押してください。</p>';
+ const panel=$('memberLocationPanel');
+ panel.classList.remove('hidden');
+ const memberRecord=b.closest('.record');
+ if(memberRecord) memberRecord.insertAdjacentElement('afterend',panel);
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('showLocations').addEventListener('click',showMemberLocations);
+$('closeLocations').addEventListener('click',()=>$('memberLocationPanel').classList.add('hidden'));
+function render(){renderHistory();renderStats()}
+$('records').addEventListener('click',async e=>{const b=e.target.closest('.delete-record');if(!b)return;if(!confirm('この記録を削除しますか？この操作は取り消せません。'))return;try{await fs.deleteDoc(fs.doc(db,'kyudoRecords',b.dataset.id))}catch(err){console.error(err);alert('削除できませんでした。Firestoreルールの削除許可が必要です')}});
+$('filterName').addEventListener('input',renderHistory);$('filterDate').addEventListener('change',renderHistory);$('refreshBtn').addEventListener('click',render);
+$('exportBtn').addEventListener('click',()=>{const rows=[['名前','日付','種類','立','的中数','入力本数','メモ'],...records.map(r=>[r.member,r.date,r.mode,r.stand??'',r.hits,r.arrows??4,r.memo||''])];const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='弓道記録.csv';a.click();URL.revokeObjectURL(url)});
+document.querySelectorAll('.roster').forEach(el=>el.addEventListener('change',()=>{const vals=selectedRoster();if(new Set(vals).size!==vals.length){alert('同じ部員を2回選ぶことはできません');return}renderIndividuals()}));
+initFirebase();
+</script>
+</body></html>
